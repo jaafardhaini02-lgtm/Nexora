@@ -1,16 +1,28 @@
-# React + Vite
+# Nexora
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Nexora is a React/Vite frontend with an Express API and Supabase Auth/Postgres integration. The frontend uses the public Supabase anon/publishable key and relies on existing RLS. No service-role credential belongs in the client.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Install Node.js and npm, then run `npm install` in this directory.
+2. Copy `.env.example` to `.env` and set the Supabase URL and anon/publishable key in both the server (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) and browser (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) variable names. Set `VITE_API_URL=http://localhost:3000` for local development.
+3. In one terminal, run `npm run server`.
+4. In another terminal, run `npm run dev` and open the Vite URL printed in the terminal.
 
-## React Compiler
+The optional career assistant requires `AI_PROVIDER_URL`, `AI_PROVIDER_API_KEY`, and `AI_MODEL` in the server environment. See [AI provider setup](docs/AI_PROVIDER_SETUP.md). The app remains buildable without AI credentials; the endpoint returns an explicit not-configured response.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Checks
 
-## Expanding the Oxlint configuration
+- `npm run build` creates the production frontend in `dist/`.
+- `npm run lint` runs Oxlint.
+- No automated unit, integration, or browser test suite is currently configured.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Deployment notes
+
+Configure server-only variables in the hosting environment, set `CLIENT_URL` to exact allowed production origins, and use HTTPS. Configure `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL` at frontend build time. Never put provider credentials or Supabase service-role keys in `VITE_*` variables. The server's `/api/health` endpoint is process liveness only; `/api/supabase-test` is a public diagnostic read and is not a complete health check. Do not apply database migrations without reviewing them and testing in staging.
+
+## Known limits
+
+- Projects, notifications, CV upload/storage, and several moderation actions remain unimplemented where their exact live schema or authorization behavior is not verified.
+- Course progress is derived from `lesson_progress` for display. The course enrollment completion timestamp is not synchronized until the live validator's exact definition is available to safely extend it.
+- The AI provider is not configured or live-tested by default; its rate limit is per process and needs shared storage for a multi-instance deployment.

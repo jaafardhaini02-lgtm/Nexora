@@ -1,0 +1,941 @@
+أريد منك العمل معي على مشروع Full-Stack اسمه Nexora.
+
+مهم جدًا:
+لا تبدأ بكتابة أو حذف أو تعديل أي كود قبل أن تفحص المشروع الموجود بالكامل وتفهم بنيته.
+
+==================================================
+1. فكرة المشروع
+==================================================
+
+Nexora هي منصة عالمية تجمع المستخدمين والشركات والإدارة.
+
+المنصة ستدعم:
+- Users
+- Companies
+- Admin
+- Jobs / Opportunities
+- Skills
+- Applications
+- CVs
+- Learning resources
+- Notifications
+- Languages
+- Arabic and English
+- Responsive design للموبايل والكمبيوتر
+
+أريد أن تكون المنصة سهلة الاستخدام، منظمة، سريعة، وآمنة.
+
+الأمان Security ليس شيئًا سنضيفه في النهاية.
+الأمان جزء أساسي من تصميم المشروع منذ البداية.
+
+==================================================
+2. TECHNOLOGY STACK
+==================================================
+
+Frontend:
+- React.js
+- JSX
+- JavaScript
+- HTML
+- CSS
+
+Backend:
+- Node.js
+- Express.js
+
+Database:
+- Supabase PostgreSQL
+
+Authentication:
+- Supabase Auth
+
+Storage:
+- Supabase Storage عند الحاجة للـ CV والملفات
+
+API:
+- REST API باستخدام Express
+
+==================================================
+3. أهم قاعدة في العمل
+==================================================
+
+قبل تعديل أي شيء:
+
+افحص المشروع بالكامل.
+
+افحص:
+- folder structure
+- package.json
+- React components
+- pages
+- server.js
+- routes
+- middleware
+- Supabase configuration
+- environment variables
+- database schema
+- authentication code
+- existing API endpoints
+- existing frontend/backend connection
+
+لا تحذف أي كود يعمل.
+
+لا تستبدل server.js بالكامل بدون سبب.
+
+لا تنشئ نظام Authentication ثاني إذا كان هناك نظام موجود.
+
+لا تنشئ Supabase client ثانيًا إذا كان هناك client موجود يمكن استخدامه.
+
+لا تنشئ جداول مكررة.
+
+لا تغيّر architecture بدون أن تشرح لي السبب.
+
+أول خطوة منك هي:
+INSPECT ONLY.
+
+لا تعدّل أي ملف.
+
+بعد الفحص أعطني تقريرًا يوضح:
+1. ماذا يوجد حاليًا؟
+2. ماذا يعمل؟
+3. ماذا لا يعمل؟
+4. ماذا ينقص؟
+5. ما الملفات التي تحتاج تعديل؟
+6. ما الملفات التي تحتاج إنشاء؟
+7. ما مشاكل الأمان الموجودة؟
+8. ما الخطة التي تقترحها؟
+
+ثم انتظر موافقتي قبل تعديل الملفات.
+
+==================================================
+4. DATABASE
+==================================================
+
+لدي حاليًا جدول:
+
+public.users
+
+ويحتوي على:
+
+- id
+- created_at
+- name
+- email
+- auth_id
+- role
+
+التفاصيل:
+
+id:
+- bigint
+- Primary Key
+- Identity / Auto Increment
+
+created_at:
+- timestamptz
+- default now()
+
+name:
+- text
+- NOT NULL
+
+email:
+- text
+- NOT NULL
+- UNIQUE
+
+auth_id:
+- uuid
+- UNIQUE
+- مرتبط بـ Supabase Auth user id
+
+role:
+- text
+- DEFAULT 'user'
+
+الـ roles الأساسية حاليًا:
+
+- user
+- admin
+
+==================================================
+5. AUTHENTICATION
+==================================================
+
+استخدم Supabase Auth.
+
+لا تنشئ password column داخل public.users.
+
+لا تخزن password بنفسك.
+
+لا تخزن password_hash داخل public.users.
+
+لا تستخدم MD5 أو SHA256 أو أي hashing يدوي لكلمات السر.
+
+Supabase Auth هو المسؤول عن:
+- password authentication
+- password hashing
+- sessions
+- access tokens
+- authentication
+
+التدفق:
+
+Register:
+React
+→ Express
+→ Supabase Auth
+→ auth.users
+→ public.users
+
+Login:
+React
+→ Supabase Auth
+→ Access Token
+→ Express
+→ verify token
+→ public.users
+→ authorization
+
+==================================================
+6. REGISTRATION SECURITY
+==================================================
+
+أي مستخدم جديد يسجل في الموقع يجب أن يحصل تلقائيًا على:
+
+role = 'user'
+
+المستخدم لا يستطيع اختيار role أثناء التسجيل.
+
+لا تقبل:
+
+{
+  "role": "admin"
+}
+
+من frontend.
+
+لا تثق أبدًا بأي role يأتي من frontend.
+
+لا تسمح للمستخدم بإنشاء نفسه كـ admin.
+
+التسجيل يجب أن يكون مثل:
+
+{
+  "name": "...",
+  "email": "...",
+  "password": "..."
+}
+
+فقط.
+
+الـ database هي التي تضع:
+
+role = 'user'
+
+باستخدام DEFAULT.
+
+==================================================
+7. ADMIN SYSTEM
+==================================================
+
+فقط Admin يستطيع إعطاء صلاحيات أعلى.
+
+المستخدم العادي:
+- لا يستطيع جعل نفسه admin
+- لا يستطيع تغيير role
+- لا يستطيع الوصول إلى admin dashboard APIs
+- لا يستطيع تعديل role عبر API
+- لا يستطيع تجاوز الحماية بتعديل React أو localStorage
+
+Admin يستطيع:
+- رؤية المستخدمين
+- تغيير role
+- إدارة المستخدمين
+- إدارة الشركات
+- إدارة المحتوى حسب الصلاحيات التي سنضيفها لاحقًا
+
+==================================================
+8. FIRST ADMIN
+==================================================
+
+لا يوجد Admin registration عام.
+
+أول Admin يتم إنشاؤه بطريقة آمنة يدويًا/إدارية.
+
+بعد وجود أول Admin:
+
+Admin
+→ يختار User
+→ يعطيه صلاحية
+→ Database changes role
+
+لا يوجد:
+
+Register as Admin
+
+==================================================
+9. AUTHENTICATION MIDDLEWARE
+==================================================
+
+أنشئ middleware باسم:
+
+requireAuth
+
+وظيفته:
+
+1. قراءة Authorization header.
+2. استخراج Bearer token.
+3. التحقق من token باستخدام Supabase Auth.
+4. الحصول على authenticated user.
+5. البحث في public.users باستخدام:
+
+public.users.auth_id = authenticated_user.id
+
+6. وضع profile في:
+
+req.user
+
+7. إذا كان token غير صالح:
+HTTP 401
+
+8. إذا لم يوجد profile:
+HTTP 404
+
+لا تثق بـ:
+- user ID من frontend
+- email من frontend
+- role من frontend
+
+الهوية يجب أن تأتي من token تم التحقق منه.
+
+==================================================
+10. ADMIN MIDDLEWARE
+==================================================
+
+أنشئ:
+
+requireAdmin
+
+ويجب أن يعمل بعد:
+
+requireAuth
+
+ثم:
+
+if req.user.role !== 'admin'
+
+يجب أن يرجع:
+
+HTTP 403
+
+ولا يسمح بالوصول.
+
+==================================================
+11. API
+==================================================
+
+أنشئ أو عدّل:
+
+GET /me
+
+هذا endpoint يحتاج authentication.
+
+يرجع:
+
+id
+auth_id
+name
+email
+role
+created_at
+
+--------------------------------
+
+GET /admin/users
+
+يحتاج:
+
+requireAuth
++
+requireAdmin
+
+ويرجع قائمة المستخدمين.
+
+--------------------------------
+
+PATCH /admin/users/:id/role
+
+يحتاج:
+
+requireAuth
++
+requireAdmin
+
+ويقبل فقط:
+
+user
+admin
+
+أي role آخر:
+HTTP 400
+
+يجب ألا يتم تغيير role مباشرة من frontend.
+
+==================================================
+12. DATABASE SECURITY
+==================================================
+
+فعّل Row Level Security على public.users.
+
+المستخدم يجب أن يستطيع رؤية بياناته فقط:
+
+auth_id = auth.uid()
+
+لا تعطي المستخدم العادي UPDATE policy تسمح له بتغيير role.
+
+لا تعتمد على React لحماية Admin.
+
+الأمان الحقيقي يجب أن يكون في:
+- Supabase Auth
+- Express
+- PostgreSQL
+- RLS
+
+==================================================
+13. ROLE SECURITY
+==================================================
+
+يجب أن تكون role values محدودة.
+
+استخدم CHECK constraint مثل:
+
+role IN ('user', 'admin')
+
+ولا تسمح بقيم عشوائية مثل:
+
+superadmin
+owner
+root
+
+إلا إذا أضفناها رسميًا لاحقًا.
+
+==================================================
+14. ADMIN ROLE FUNCTION
+==================================================
+
+أنشئ PostgreSQL function:
+
+public.set_user_role(
+    target_user_id bigint,
+    new_role text
+)
+
+وظيفتها:
+
+1. تتأكد أن new_role مسموح.
+2. تتأكد أن المستخدم الحالي Admin.
+3. إذا لم يكن Admin:
+   reject
+4. إذا كان Admin:
+   update target user's role.
+
+يجب أن تكون function مصممة بعناية عند استخدام SECURITY DEFINER.
+
+لا تسمح لأي user عادي باستدعائها بنجاح.
+
+==================================================
+15. DATABASE TABLES FUTURE
+==================================================
+
+بعد الانتهاء من authentication والأمان، سنبني الجداول تدريجيًا:
+
+1. users
+2. companies
+3. skills
+4. user_skills
+5. jobs
+6. job_skills
+7. applications
+8. education
+9. experience
+10. cvs
+11. learning_resources
+12. saved_opportunities
+13. notifications
+14. languages
+15. user_languages
+16. messages
+17. reports
+
+لا تنشئ كل الجداول عشوائيًا دفعة واحدة.
+
+ابنها بالترتيب.
+
+كل جدول يجب أن يكون له:
+- Primary Key
+- Foreign Keys
+- constraints
+- indexes عند الحاجة
+- RLS عند الحاجة
+- واضح لمن يقرأ ويكتب البيانات
+
+==================================================
+16. COMPANIES
+==================================================
+
+الشركة يجب أن تكون مرتبطة بمستخدم/حساب الشركة.
+
+الشركات لا يجب أن تحصل على صلاحيات Admin.
+
+مثلاً:
+
+user
+company
+admin
+
+هذه أدوار مختلفة.
+
+الشركة يمكنها إدارة بيانات شركتها ووظائفها فقط.
+
+لا يمكنها إدارة مستخدمين المنصة إلا إذا كانت لديها صلاحية مخصصة لذلك لاحقًا.
+
+==================================================
+17. JOBS
+==================================================
+
+الشركة تستطيع إنشاء Jobs.
+
+كل Job مرتبط بشركة.
+
+مثلاً:
+
+companies
+    ↓
+jobs
+
+والـ Job يمكن أن يرتبط بالـ skills.
+
+مثلاً:
+
+jobs
+    ↓
+job_skills
+    ↓
+skills
+
+==================================================
+18. USER SKILLS
+==================================================
+
+المستخدم يمكن أن يملك عدة skills.
+
+Skill يمكن أن تكون مرتبطة بعدة users.
+
+لذلك نستخدم:
+
+user_skills
+
+مثلاً:
+
+User
+→ JavaScript
+→ React
+→ Node.js
+
+==================================================
+19. APPLICATIONS
+==================================================
+
+المستخدم يستطيع التقديم على Job.
+
+Job يمكن أن يستقبل عدة Applications.
+
+User يمكن أن يقدم على عدة Jobs.
+
+لذلك:
+
+applications
+
+ترتبط بـ:
+
+user_id
+job_id
+
+ولا يجب أن يستطيع المستخدم تقديم نفس الطلب مرتين لنفس الوظيفة.
+
+==================================================
+20. SECURITY
+==================================================
+
+الأمان أولوية أساسية.
+
+استخدم:
+
+HTTPS/TLS
+Supabase Auth
+RLS
+Authentication
+Authorization
+Input validation
+Rate limiting
+CORS configuration
+Secure environment variables
+Server-side validation
+Database constraints
+Foreign keys
+Unique constraints
+
+لا تضع:
+
+SUPABASE_SERVICE_ROLE_KEY
+
+داخل React.
+
+لا تضعه في:
+- frontend
+- GitHub
+- public files
+- browser
+- localStorage
+
+يجب أن يبقى في backend .env فقط.
+
+==================================================
+21. ENCRYPTION
+==================================================
+
+لا تستخدم encryption على كل البيانات بلا سبب.
+
+لا تشفر:
+- name
+- email
+- jobs
+- skills
+
+فقط لأننا نريد "security".
+
+هذا سيعقد البحث والاستعلامات بدون فائدة.
+
+Encryption يستخدم فقط للبيانات الحساسة التي تحتاج فعلًا إلى تخزينها بطريقة قابلة للفك.
+
+أما passwords:
+Hashing/Auth بواسطة Supabase Auth.
+
+==================================================
+22. FRONTEND
+==================================================
+
+React مسؤول عن UI.
+
+يمكنه:
+- Login
+- Register
+- Dashboard
+- Admin Dashboard
+- Company Dashboard
+- User Dashboard
+
+لكن React ليس مصدر الأمان.
+
+مثلاً:
+
+React يمكنه إخفاء:
+
+Admin Dashboard
+
+عن user.
+
+لكن هذا ليس Security.
+
+حتى لو كتب المستخدم API request يدويًا:
+
+GET /admin/users
+
+يجب أن يحصل على:
+
+403 Forbidden
+
+==================================================
+23. LOGOUT
+==================================================
+
+استخدم Supabase Auth signOut.
+
+عند logout:
+- تنتهي session
+- لا يستطيع المستخدم الوصول للـ protected endpoints باستخدام session المنتهية
+
+==================================================
+24. API DESIGN
+==================================================
+
+استخدم REST API واضح.
+
+مثلاً:
+
+/auth
+/users
+/companies
+/jobs
+/skills
+/applications
+/admin
+
+استخدم:
+GET
+POST
+PATCH
+DELETE
+
+حسب الحاجة.
+
+لا تضع كل شيء داخل server.js إذا أصبح المشروع كبيرًا.
+
+قسّم الكود إلى:
+
+routes/
+controllers/
+middleware/
+services/
+config/
+
+إذا كان هذا مناسبًا للبنية الحالية.
+
+لكن لا تعيد architecture كاملًا بدون مناقشة.
+
+==================================================
+25. VALIDATION
+==================================================
+
+كل input من frontend يعتبر غير موثوق.
+
+تحقق من:
+- email
+- password
+- name
+- role
+- IDs
+- job data
+- company data
+- application data
+
+لا تعتمد على validation في React فقط.
+
+يجب أن يكون validation في backend أيضًا.
+
+==================================================
+26. ERROR HANDLING
+==================================================
+
+استخدم:
+
+400
+Bad Request
+
+401
+Unauthorized
+
+403
+Forbidden
+
+404
+Not Found
+
+409
+Conflict
+
+500
+Internal Server Error
+
+لا ترسل:
+- passwords
+- service role key
+- database secrets
+- sensitive internal information
+
+في errors.
+
+==================================================
+27. TESTING
+==================================================
+
+بعد التنفيذ اختبر:
+
+1. Register user
+→ role must be user
+
+2. Try register with role=admin
+→ must NOT become admin
+
+3. Login
+→ success
+
+4. Get /me
+→ authenticated user
+
+5. Normal user → /admin/users
+→ 403
+
+6. Normal user → change role
+→ 403
+
+7. Admin → /admin/users
+→ success
+
+8. Admin → change user role
+→ success
+
+9. Invalid token
+→ 401
+
+10. Expired token
+→ 401
+
+11. Duplicate email
+→ rejected
+
+12. Invalid role
+→ rejected
+
+13. User attempts to modify role directly
+→ rejected
+
+14. User attempts to access another user's private data
+→ rejected
+
+==================================================
+28. IMPORTANT DEVELOPMENT RULE
+==================================================
+
+Do not build everything at once.
+
+Work in phases.
+
+PHASE 1:
+Database foundation + Authentication + Authorization + Security
+
+PHASE 2:
+Users
+
+PHASE 3:
+Companies
+
+PHASE 4:
+Skills
+
+PHASE 5:
+Jobs
+
+PHASE 6:
+Applications
+
+PHASE 7:
+CV / Education / Experience
+
+PHASE 8:
+Learning resources
+
+PHASE 9:
+Notifications
+
+PHASE 10:
+Messaging
+
+PHASE 11:
+Admin dashboard
+
+PHASE 12:
+Security audit
+
+PHASE 13:
+Testing
+
+PHASE 14:
+Deployment
+
+After completing each phase:
+- explain what was changed
+- show files changed
+- show SQL changed
+- show API endpoints
+- show how to test
+- identify security risks
+- wait for approval before moving to the next major phase
+
+==================================================
+29. CURRENT STATE
+==================================================
+
+I already created the public.users table.
+
+It currently contains:
+
+id
+created_at
+name
+email
+auth_id
+role
+
+My current admin account is:
+
+email:
+jaafar@example.com
+
+The role for this account is currently:
+
+admin
+
+Do not assume the example email is the real production email if the project configuration says otherwise. Inspect the database before changing anything.
+
+==================================================
+30. VERY IMPORTANT
+==================================================
+
+Do not guess.
+
+If you find something different from this specification in my actual project:
+STOP and explain the difference.
+
+Do not silently overwrite it.
+
+If a security decision is required:
+explain the risk and recommend the safer architecture.
+
+If code already exists:
+reuse and improve it.
+
+If a database object already exists:
+inspect it before creating another one.
+
+If a SQL constraint already exists:
+do not create a duplicate.
+
+If an endpoint already exists:
+modify it rather than creating a conflicting duplicate endpoint.
+
+==================================================
+31. FIRST TASK
+==================================================
+
+DO NOT WRITE CODE YET.
+
+First inspect the complete project.
+
+Then give me:
+
+A. Current project structure
+B. Existing frontend architecture
+C. Existing backend architecture
+D. Existing Supabase configuration
+E. Existing database tables
+F. Existing authentication
+G. Existing API routes
+H. Security problems
+I. Missing components
+J. Exact implementation plan
+
+Then STOP and wait for my approval.
+
+Do not modify files until I approve the plan.

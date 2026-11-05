@@ -1,0 +1,35 @@
+-- REVIEW-ONLY BLOCKER; this file intentionally contains no executable SQL.
+--
+-- A safe executable migration cannot be prepared from the repository and
+-- verified facts currently available. The enabled BEFORE INSERT OR DELETE
+-- OR UPDATE trigger calls public.nexora_validate_enrollment_v1(), whose
+-- verified behavior rejects non-admin enrollment UPDATE operations.
+--
+-- An internal SECURITY DEFINER helper that UPDATEs course_enrollments will
+-- still fire that validator. It will therefore be rejected unless the
+-- validator is amended with a narrow, independently verified exception.
+-- The exact live function body is not present in the repository or supplied
+-- results. Replacing it now could remove its admin handling, learner INSERT
+-- checks, DELETE handling, or other protections.
+--
+-- Do not add a learner UPDATE policy, rely on current_user or a custom GUC,
+-- disable triggers, change session_replication_role, or expose a callable
+-- SECURITY DEFINER bypass to work around this blocker.
+--
+-- Before preparing executable migration SQL, obtain and privately review:
+-- 1. pg_get_functiondef() for public.nexora_validate_enrollment_v1().
+-- 2. Exact pg_get_triggerdef() output and enabled state for every trigger on
+--    courses, lessons, course_enrollments, and lesson_progress.
+-- 3. Exact pg_policies rows for those four tables.
+-- 4. Actual course publication column/type and relevant ID/timestamp types.
+-- 5. Owner/ACL of the intended private helper schema, if it already exists.
+--
+-- After those checks, the validator can be amended by preserving its existing
+-- body and adding only a completion-specific branch: permit only a change to
+-- completed_at whose value equals a fresh database calculation. Keep RLS
+-- unchanged and add no learner UPDATE policy. Put recalculation code in a
+-- postgres-owned private-schema trigger function with SET search_path = '',
+-- fully qualified object names, and EXECUTE revoked from PUBLIC, anon, and
+-- authenticated. Add source triggers for progress changes, lesson INSERT /
+-- DELETE / course_id changes, and course publication changes. Update only
+-- rows whose computed completed_at is distinct from the stored value.
