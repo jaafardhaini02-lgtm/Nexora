@@ -18,12 +18,12 @@ function CompanyJobs({ company, isArabic }) {
   const [form, setForm] = useState(blankJob)
   const [editingId, setEditingId] = useState(null)
   const text = isArabic ? {
-    title: 'وظائف الشركة', create: 'إنشاء مسودة وظيفة', edit: 'تعديل المسودة', jobTitle: 'المسمى الوظيفي',
+    title: 'وظائف الشركة', jobsCount: 'وظيفة', create: 'إنشاء مسودة وظيفة', edit: 'تعديل المسودة', jobTitle: 'المسمى الوظيفي',
     description: 'الوصف', save: 'حفظ المسودة', update: 'حفظ التعديل', cancel: 'إلغاء', loading: 'جارٍ تحميل الوظائف…',
     empty: 'لا توجد وظائف لهذه الشركة بعد.', retry: 'إعادة المحاولة', draft: 'مسودة', published: 'منشورة',
     closed: 'مغلقة', other: 'حالة الوظيفة', blankDescription: 'إذا تُرك الوصف فارغًا فلن يُرسل ضمن التعديل.',
   } : {
-    title: 'Company jobs', create: 'Create a job draft', edit: 'Edit draft', jobTitle: 'Job title',
+    title: 'Company jobs', jobsCount: 'jobs', create: 'Create a job draft', edit: 'Edit draft', jobTitle: 'Job title',
     description: 'Description', save: 'Save draft', update: 'Save changes', cancel: 'Cancel', loading: 'Loading jobs…',
     empty: 'This company has no jobs yet.', retry: 'Retry', draft: 'Draft', published: 'Published',
     closed: 'Closed', other: 'Job status', blankDescription: 'A blank description is omitted from the write.',
@@ -133,7 +133,7 @@ function CompanyJobs({ company, isArabic }) {
   const formatAppliedDate = (value) => value ? new Intl.DateTimeFormat(isArabic ? 'ar' : 'en', { dateStyle: 'medium' }).format(new Date(value)) : '—'
 
   return <section className="company-jobs-panel">
-    <h4>{text.title}</h4>
+    <div className="company-jobs-heading"><h4>{text.title}</h4>{!loading && jobs.length > 0 && <span className="management-count">{jobs.length} {text.jobsCount}</span>}</div>
     {error && <p className="error-message" role="alert">{error}</p>}
     <form className="account-form company-job-form" onSubmit={submit}>
       <label>{text.jobTitle}<input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>

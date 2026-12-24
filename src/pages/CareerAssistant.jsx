@@ -12,7 +12,7 @@ const copy = {
     tasks: { job_matching: 'Compare my profile with a job', skills_gap: 'Identify skill gaps', learning_recommendations: 'Suggest learning topics', cv_assistance: 'Improve CV wording', career_guidance: 'Career guidance' },
     privacy: 'Avoid sharing passwords, government IDs, contact details, or confidential information. Your text is sent to the AI provider configured by the server.',
     missing: 'The AI provider is not configured on this server yet.', failed: 'Could not get guidance. Please try again.',
-    retry: 'Try again', result: 'Guidance', signIn: 'Your session has expired. Sign in again.',
+    retry: 'Try again', result: 'Guidance', signIn: 'Your session has expired. Sign in again.', characters: (count) => `${count} / 6,000 characters`,
   },
   ar: {
     kicker: 'NEXORA / المساعد المهني', title: 'دعم مهني يستند إلى التفاصيل التي تقدمها',
@@ -22,7 +22,7 @@ const copy = {
     tasks: { job_matching: 'مقارنة ملفي بوظيفة', skills_gap: 'تحديد فجوات المهارات', learning_recommendations: 'اقتراح موضوعات للتعلم', cv_assistance: 'تحسين صياغة السيرة الذاتية', career_guidance: 'إرشاد مهني' },
     privacy: 'تجنب مشاركة كلمات المرور أو أرقام الهوية أو بيانات الاتصال أو المعلومات السرية. يُرسل النص إلى مزود الذكاء الاصطناعي الذي يضبطه الخادم.',
     missing: 'لم يُضبط مزود الذكاء الاصطناعي على الخادم بعد.', failed: 'تعذر الحصول على الإرشاد. أعد المحاولة.',
-    retry: 'إعادة المحاولة', result: 'الإرشاد', signIn: 'انتهت جلستك. سجّل الدخول مجددًا.',
+    retry: 'إعادة المحاولة', result: 'الإرشاد', signIn: 'انتهت جلستك. سجّل الدخول مجددًا.', characters: (count) => `${count} / ٦٬٠٠٠ حرف`,
   },
 }
 
@@ -76,7 +76,8 @@ function CareerAssistant() {
         </aside>
         <form className="account-form career-assistant-form" onSubmit={submit}>
           <label>{t.task}<select value={task} onChange={(event) => setTask(event.target.value)}>{Object.entries(t.tasks).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label>{t.context}<textarea required maxLength={6000} rows={10} value={context} onChange={(event) => setContext(event.target.value)} placeholder={t.placeholder} /></label>
+          <label>{t.context}<textarea required maxLength={6000} rows={10} value={context} onChange={(event) => setContext(event.target.value)} placeholder={t.placeholder} aria-describedby="assistant-character-count" /></label>
+          <p className="assistant-character-count" id="assistant-character-count" aria-live="polite">{t.characters(context.length)}</p>
           <p className="form-hint">{t.privacy}</p>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary-button" type="submit" disabled={loading || !context.trim()}>{loading ? t.busy : t.submit}</button>

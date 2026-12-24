@@ -15,7 +15,7 @@ The optional career assistant requires `AI_PROVIDER_URL`, `AI_PROVIDER_API_KEY`,
 
 - `npm run build` creates the production frontend in `dist/`.
 - `npm run lint` runs Oxlint.
-- No automated unit, integration, or browser test suite is currently configured.
+- `npm test` runs the Node test suite in `tests/acceptance-readiness.test.js`. Its Supabase, Auth, and provider coverage uses mocks and does not verify live database policies or authenticated browser flows.
 
 ## Deployment notes
 

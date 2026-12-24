@@ -9,6 +9,8 @@ const copy = {
   en: {
     requestTitle: 'Reset your password',
     recoveryTitle: 'Choose a new password',
+    requestIntro: 'We will send a reset link if an account matches the address you provide.',
+    recoveryIntro: 'Choose a new password for your Nexora account.',
     email: 'Email',
     password: 'New password',
     confirm: 'Confirm new password',
@@ -27,6 +29,8 @@ const copy = {
   ar: {
     requestTitle: 'إعادة تعيين كلمة المرور',
     recoveryTitle: 'اختيار كلمة مرور جديدة',
+    requestIntro: 'سنرسل رابط إعادة التعيين إذا كان البريد يطابق حسابًا موجودًا.',
+    recoveryIntro: 'اختر كلمة مرور جديدة لحسابك في Nexora.',
     email: 'البريد الإلكتروني',
     password: 'كلمة المرور الجديدة',
     confirm: 'تأكيد كلمة المرور الجديدة',
@@ -114,8 +118,9 @@ function PasswordReset() {
     <main className="auth-page" dir={isArabic ? 'rtl' : 'ltr'}>
       <section className="auth-card" aria-labelledby="password-reset-title">
         <div className="auth-preferences"><LanguageSwitcher /><ThemeSwitcher /></div>
-        <a className="brand auth-brand" href="/" aria-label="Nexora home">Nexora<span className="brand-dot">.</span></a>
+        <a className="brand auth-brand" href="/" aria-label="Nexora home"><span className="brand-mark" aria-hidden="true">N</span><span>Nexora<span className="brand-dot">.</span></span></a>
         <h1 id="password-reset-title">{requesting ? t.requestTitle : t.recoveryTitle}</h1>
+        <p className="auth-intro">{requesting ? t.requestIntro : t.recoveryIntro}</p>
         {requesting ? (
           <form className="auth-form" onSubmit={handleSubmit}>
             <label>{t.email}<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>

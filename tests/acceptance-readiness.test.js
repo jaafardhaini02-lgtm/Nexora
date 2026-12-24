@@ -4,6 +4,9 @@ import { readFile } from 'node:fs/promises'
 import { createApp } from '../server.js'
 import { createApplicationsService } from '../src/services/applicationService.js'
 import { calculateCourseProgress } from '../src/utils/courseProgress.js'
+import { filterSkillOptions, groupSkillOptions } from '../src/utils/skillCatalog.js'
+import { decodeRouteSegment } from '../src/utils/routeParams.js'
+import { paginateItems } from '../src/utils/pagination.js'
 
 let server
 let baseUrl
@@ -158,15 +161,51 @@ test('course progress uses one denominator and ignores progress without a comple
   assert.equal(calculateCourseProgress(lessons, lessons.map(({ id }) => ({ lesson_id: id, completed_at: '2026-01-01' })).concat([{ lesson_id: 99, completed_at: '2026-01-01' }])).complete, true)
 })
 
+test('skill catalog search matches skill names and categories and groups only available catalog entries', () => {
+  const options = [
+    { id: 1, name: 'React', category: 'Development' },
+    { id: 2, name: 'Research', category: 'Product' },
+    { id: 3, name: 'Writing', category: null },
+  ]
+  assert.deepEqual(filterSkillOptions(options, 'react', 'en').map(({ id }) => id), [1])
+  assert.deepEqual(filterSkillOptions(options, 'PRODUCT', 'en').map(({ id }) => id), [2])
+  assert.equal(filterSkillOptions(options, '   ', 'en'), options)
+  assert.deepEqual(groupSkillOptions(options, 'Other').map(([category, items]) => [category, items.map(({ id }) => id)]), [
+    ['Development', [1]], ['Product', [2]], ['Other', [3]],
+  ])
+})
+
+test('route parameter decoding sends malformed encoded paths to not-found instead of throwing', () => {
+  assert.equal(decodeRouteSegment('job-123'), 'job-123')
+  assert.equal(decodeRouteSegment('role%20name'), 'role name')
+  assert.equal(decodeRouteSegment('%E0%A4%A'), null)
+  assert.equal(decodeRouteSegment('%'), null)
+})
+
+test('job pagination returns stable real-data slices and handles invalid ranges', () => {
+  const jobs = Array.from({ length: 23 }, (_, index) => ({ id: index + 1 }))
+  assert.deepEqual(paginateItems(jobs, 1, 10).map(({ id }) => id), Array.from({ length: 10 }, (_, index) => index + 1))
+  assert.deepEqual(paginateItems(jobs, 3, 10).map(({ id }) => id), [21, 22, 23])
+  assert.deepEqual(paginateItems(jobs, 4, 10), [])
+  assert.deepEqual(paginateItems(jobs, 0, 10).map(({ id }) => id), Array.from({ length: 10 }, (_, index) => index + 1))
+  assert.deepEqual(paginateItems(jobs, 1, 0), [])
+})
+
 test('protected page routes remain lazy-loaded and bilingual route shells retain RTL/LTR direction', async () => {
   const appSource = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8')
   const mainSource = await readFile(new URL('../src/main.jsx', import.meta.url), 'utf8')
   const protectedSource = await readFile(new URL('../src/components/ProtectedRoute.jsx', import.meta.url), 'utf8')
+  const workspaceSource = await readFile(new URL('../src/components/UserWorkspace.jsx', import.meta.url), 'utf8')
+  const profileSource = await readFile(new URL('../src/pages/Profile.jsx', import.meta.url), 'utf8')
   const courseDetailsSource = await readFile(new URL('../src/pages/CourseDetails.jsx', import.meta.url), 'utf8')
   const myLearningSource = await readFile(new URL('../src/pages/MyLearning.jsx', import.meta.url), 'utf8')
   assert.match(appSource, /const\s+Jobs\s*=\s*lazy\(/)
   assert.match(appSource, /const\s+Applications\s*=\s*lazy\(/)
   assert.match(appSource, /pathname === '\/applications'/)
+  assert.match(appSource, /pathname === '\/profile'/)
+  assert.match(appSource, /const\s+Profile\s*=\s*lazy\(/)
+  assert.match(workspaceSource, /path:\s*'\/profile'/)
+  assert.match(profileSource, /export default Profile/)
   assert.match(appSource, /pathname === '\/my-learning'/)
   assert.match(appSource, /<ProtectedRoute language=\{language\}>/)
   assert.match(mainSource, /<Suspense fallback=/)
@@ -199,7 +238,10 @@ test('Google OAuth registration uses the shared official branded control', async
   assert.match(registerSource, /signInWithGoogle\(\{ redirectTo: callback\.href \}\)/)
   assert.match(registerSource, /searchParams\.set\('oauth', 'google'\)/)
   assert.ok(registerSource.includes('المتابعة باستخدام Google'))
-  assert.match(buttonSource, /developers\.google\.com\/static\/identity\/images\/g-logo\.png/)
+  assert.match(buttonSource, /<svg className="google-auth-logo" viewBox="0 0 24 24" role="img" aria-label="Google">/)
+  for (const brandColor of ['#4285F4', '#EA4335', '#FBBC05', '#34A853']) {
+    assert.ok(buttonSource.includes(brandColor), `Google mark should retain ${brandColor}`)
+  }
   assert.match(buttonSource, /aria-busy=\{loading\}/)
   assert.match(buttonSource, /disabled=\{disabled \|\| loading\}/)
 })

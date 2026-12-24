@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Navbar from '../components/Navbar'
+import UserWorkspace from '../components/UserWorkspace'
 import { useAuth } from '../context/auth-context'
 import { useLanguage } from '../context/language-context'
 import { getMyEnrollments, getMyLessonProgress, getPublicCourse, isLearningAuthRequiredError } from '../services/courses'
@@ -13,13 +13,13 @@ const copy = {
   },
   ar: {
     title: 'دوراتي', intro: 'الدورات التي سجّلت فيها.', loading: 'جارٍ تحميل دوراتك…', empty: 'لم تسجّل في أي دورة بعد.',
-    retry: 'أعد المحاولة', open: 'فتح الدورة', unavailable: 'لم تعد هذه الدورة منشورة.', enrolled: 'تاريخ التسجيل', completed: 'مكتملة',
+    retry: 'أعد المحاولة', open: 'فتح الدورة', unavailable: 'لم تعد هذه الدورة منشورة.', enrolled: 'مسجّل فيها', completed: 'مكتملة',
     progress: 'تقدّم الدروس', loadError: 'تعذر تحميل دوراتك أو تقدّم الدروس.',
   },
 }
 
 function MyLearning() {
-  const { language, isArabic } = useLanguage()
+  const { language } = useLanguage()
   const { user } = useAuth()
   const t = copy[language]
   const [items, setItems] = useState([])
@@ -68,7 +68,7 @@ function MyLearning() {
   }, [t.loadError, user?.id])
 
   return (
-    <div className="site-shell" dir={isArabic ? 'rtl' : 'ltr'}><Navbar />
+    <UserWorkspace>
       <main className="listing-page my-learning-page">
         <header className="listing-heading">
           <span className="section-kicker">NEXORA / LEARNING</span>
@@ -85,17 +85,24 @@ function MyLearning() {
               const { totalLessons, completedLessons, percent: progressPercent, complete: lessonsComplete } = progressSummary
               return (
               <article className="job-card course-card my-course-card" key={`${enrollment.course_id}:${enrollment.user_id}`}>
-                <span className="section-kicker">{lessonsComplete ? t.completed : t.enrolled}</span>
+                {course && <div className="my-course-art" aria-hidden="true"><span>{course.title?.trim()?.slice(0, 1) || ''}</span><i /><b /></div>}
+                <span className={`course-completion-badge${lessonsComplete ? ' is-complete' : ''}`}>{lessonsComplete ? t.completed : t.enrolled}</span>
                 <h2>{course?.title || t.unavailable}</h2>
                 {course?.description && <p className="job-summary">{course.description}</p>}
-                {course && <p className="progress-pending">{t.progress}: {progressPercent}% ({completedLessons}/{totalLessons})</p>}
+                {course && <div className="my-course-progress">
+                  <div className="my-course-progress-label"><span>{t.progress}</span><strong>{progressPercent}%</strong></div>
+                  <div className="my-course-progress-track" role="progressbar" aria-label={t.progress} aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent}>
+                    <span style={{ inlineSize: `${progressPercent}%` }} />
+                  </div>
+                  <span className="my-course-progress-count">{completedLessons}/{totalLessons}</span>
+                </div>}
                 {course && <a className="primary-button" href={`/learning/${encodeURIComponent(enrollment.course_id)}`}>{t.open}</a>}
               </article>
             )})}
           </div>
         )}
       </main>
-    </div>
+    </UserWorkspace>
   )
 }
 

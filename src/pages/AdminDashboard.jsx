@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import Navbar from '../components/Navbar'
+import ManagementWorkspace from '../components/ManagementWorkspace'
+import CompanyLogo from '../components/CompanyLogo'
 import { useLanguage } from '../context/language-context'
 import {
   APPLICATION_STATUSES,
@@ -13,7 +14,7 @@ import {
 } from '../services/admin'
 
 function AdminDashboard() {
-  const { language, isArabic } = useLanguage()
+  const { language } = useLanguage()
   const [overview, setOverview] = useState(null)
   const [applications, setApplications] = useState([])
   const [pendingCompanies, setPendingCompanies] = useState([])
@@ -42,7 +43,7 @@ function AdminDashboard() {
     noCompanyRequests: 'لا توجد طلبات شركات معلّقة.', noDraftJobs: 'لا توجد مسودات لشركات معتمدة.',
     loadCompanyError: 'تعذرت قراءة طلبات الشركات بالصلاحيات الحالية.', loadJobError: 'تعذرت قراءة مسودات الوظائف بالصلاحيات الحالية.',
     companyActionError: 'تعذر تحديث طلب الشركة. قد لا تسمح الصلاحيات الحالية بذلك.', jobActionError: 'تعذر نشر الوظيفة. قد لا تسمح الصلاحيات الحالية بذلك.',
-    approve: 'اعتماد', reject: 'رفض', publish: 'نشر الوظيفة', keepDraft: 'تبقى الوظيفة مسودة إلى أن تُنشر؛ لا توجد حالة رفض منفصلة.',
+    approve: 'اعتماد', reject: 'رفض', pending: 'قيد المراجعة', draft: 'مسودة', publish: 'نشر الوظيفة', keepDraft: 'تبقى الوظيفة مسودة إلى أن تُنشر؛ لا توجد حالة رفض منفصلة.',
     companyReviewed: 'تم تحديث حالة الشركة.', jobPublished: 'تم نشر الوظيفة.',
     reviewLimits: 'مراجعة الدورات غير مفعّلة: لم يتم التحقق من صلاحيات الإدارة الخاصة بها.',
   } : {
@@ -58,7 +59,7 @@ function AdminDashboard() {
     noCompanyRequests: 'There are no pending company requests.', noDraftJobs: 'There are no drafts from approved companies.',
     loadCompanyError: 'Company requests could not be read with the current permissions.', loadJobError: 'Draft jobs could not be read with the current permissions.',
     companyActionError: 'The company request could not be updated. Current permissions may not allow this action.', jobActionError: 'The job could not be published. Current permissions may not allow this action.',
-    approve: 'Approve', reject: 'Reject', publish: 'Publish job', keepDraft: 'The job remains a draft until published; there is no separate rejection status.',
+    approve: 'Approve', reject: 'Reject', pending: 'Pending review', draft: 'Draft', publish: 'Publish job', keepDraft: 'The job remains a draft until published; there is no separate rejection status.',
     companyReviewed: 'Company status updated.', jobPublished: 'Job published.',
     reviewLimits: 'Course review is disabled because its administrator permissions have not been verified.',
   }
@@ -150,11 +151,12 @@ function AdminDashboard() {
 
   const formatDate = (value) => value ? new Intl.DateTimeFormat(ar ? 'ar' : 'en', { dateStyle: 'medium' }).format(new Date(value)) : '—'
 
-  return <div className="site-shell" dir={isArabic ? 'rtl' : 'ltr'}>
-    <Navbar />
-    <main className="account-page admin-dashboard">
+  return <ManagementWorkspace variant="admin">
+    <main className="account-page admin-dashboard" id="admin-overview">
+      <header className="management-page-heading">
       <span className="section-kicker">NEXORA / ADMIN</span>
       <h1>{text.title}</h1><p>{text.intro}</p>
+      </header>
       {loading && <p role="status">{text.loading}</p>}
       {!loading && gateError && <p className="error-message" role="alert">{gateError}</p>}
       {!loading && overview && <>
@@ -169,7 +171,7 @@ function AdminDashboard() {
         </section>
         {reviewNotice && <p className="success-message" role="status">{reviewNotice}</p>}
 
-        <section className="admin-review-section">
+        <section className="admin-review-section" id="admin-applications">
           <h2>{text.applicationTitle}</h2><p>{text.recent}</p>
           {applicationError && <p className="error-message" role="alert">{applicationError}</p>}
           {notice && <p className="success-message" role="status">{notice}</p>}
@@ -194,26 +196,29 @@ function AdminDashboard() {
             </article>)}</div>}
           {applicationError && <button className="login-button" type="button" onClick={reloadApplications}>{text.retry}</button>}
         </section>
-        <section className="admin-review-section">
+        <section className="admin-review-section" id="admin-company-review">
           <h2>{text.companyReviewTitle}</h2>
           {companyReviewError && <p className="error-message" role="alert">{companyReviewError}</p>}
           {companyReviewError ? <button className="login-button" type="button" onClick={reloadCompanyRequests}>{text.retry}</button> : pendingCompanies.length === 0 ? <p className="empty-state">{text.noCompanyRequests}</p> :
-            <div className="admin-application-list">{pendingCompanies.map((company) => <article className="admin-application-card" key={company.id}>
-              <div><h3>{company.name}</h3><p>{company.slug}</p><span className="status-badge status-pending">pending</span></div>
+            <div className="admin-application-list">{pendingCompanies.map((company) => {
+              const location = [company.city, company.country].filter(Boolean).join(', ')
+              return <article className="admin-application-card admin-company-review-card" key={company.id}>
+              <div className="admin-review-identity"><CompanyLogo name={company.name} logoUrl={company.logo_url} /><div><h3>{company.name}</h3><p>{company.slug}</p><span className="status-badge status-pending">{text.pending}</span></div></div>
+              <div className="admin-review-summary">{location && <p>{location}</p>}{company.description && <p>{company.description}</p>}</div>
               <div className="admin-application-actions">
                 <button className="primary-button" type="button" disabled={reviewBusyId === `company:${company.id}`} onClick={() => reviewCompany(company.id, 'approved')}>{text.approve}</button>
                 <button className="secondary-button" type="button" disabled={reviewBusyId === `company:${company.id}`} onClick={() => reviewCompany(company.id, 'rejected')}>{text.reject}</button>
               </div>
-            </article>)}</div>}
+            </article>})}</div>}
         </section>
-        <section className="admin-review-section">
+        <section className="admin-review-section" id="admin-job-review">
           <h2>{text.jobReviewTitle}</h2>
           {jobReviewError && <p className="error-message" role="alert">{jobReviewError}</p>}
           {jobReviewError ? <button className="login-button" type="button" onClick={reloadDraftJobs}>{text.retry}</button> : draftJobs.length === 0 ? <p className="empty-state">{text.noDraftJobs}</p> :
             <div className="admin-application-list">{draftJobs.map((job) => {
               const company = Array.isArray(job.companies) ? job.companies[0] : job.companies
-              return <article className="admin-application-card" key={job.id}>
-                <div><h3>{job.title}</h3><p>{company?.name}</p><span className="status-badge status-draft">draft</span></div>
+              return <article className="admin-application-card admin-job-review-card" key={job.id}>
+                <div><h3>{job.title}</h3><p>{company?.name}</p>{job.description && <p className="admin-review-description">{job.description}</p>}<span className="status-badge status-draft">{text.draft}</span></div>
                 <div className="admin-application-actions">
                   <button className="primary-button" type="button" disabled={reviewBusyId === `job:${job.id}`} onClick={() => publishJob(job.id)}>{text.publish}</button>
                   <small>{text.keepDraft}</small>
@@ -224,7 +229,7 @@ function AdminDashboard() {
         <p className="admin-review-limits">{text.reviewLimits}</p>
       </>}
     </main>
-  </div>
+  </ManagementWorkspace>
 }
 
 export default AdminDashboard

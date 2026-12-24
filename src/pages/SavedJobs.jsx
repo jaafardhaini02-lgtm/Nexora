@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import Navbar from '../components/Navbar'
+import UserWorkspace from '../components/UserWorkspace'
 import CompanyLogo from '../components/CompanyLogo'
 import { useAuth } from '../context/auth-context'
 import { useLanguage } from '../context/language-context'
@@ -21,13 +21,21 @@ const copy = {
 }
 
 function SavedJobs() {
-  const { language, isArabic } = useLanguage()
+  const { language } = useLanguage()
   const { user } = useAuth()
   const t = copy[language]
   const [savedJobs, setSavedJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState(null)
+
+  function formatJobType(value) {
+    const normalized = String(value ?? '').trim().toLowerCase().replaceAll('_', ' ')
+    const labels = language === 'ar'
+      ? { remote: 'عن بُعد', hybrid: 'هجين', onsite: 'من مقر العمل', 'full time': 'دوام كامل', 'part time': 'دوام جزئي', internship: 'تدريب', contract: 'عقد', volunteer: 'تطوع' }
+      : { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site', 'full time': 'Full-time', 'part time': 'Part-time', internship: 'Internship', contract: 'Contract', volunteer: 'Volunteer' }
+    return labels[normalized] || normalized
+  }
 
   async function loadSavedJobs() {
     setLoading(true)
@@ -77,8 +85,7 @@ function SavedJobs() {
   }
 
   return (
-    <div className="site-shell" dir={isArabic ? 'rtl' : 'ltr'}>
-      <Navbar />
+    <UserWorkspace>
       <main className="listing-page saved-jobs-page">
         <header className="listing-heading">
           <span className="section-kicker">NEXORA / CAREERS</span>
@@ -97,6 +104,7 @@ function SavedJobs() {
                   <div className="job-company"><CompanyLogo name={company?.name || t.company} logoUrl={company?.logo_url} size="small" /><span>{company?.name || t.company}</span></div>
                   <h2>{job?.title || t.unavailable}</h2>
                   {job && <p className="job-location">{[job.city, job.country].filter(Boolean).join(', ') || '—'}</p>}
+                  {job && (job.employment_type || job.workplace_type) && <div className="job-card-meta saved-job-meta">{job.workplace_type && <span className="job-badge">{formatJobType(job.workplace_type)}</span>}{job.employment_type && <span className="job-badge">{formatJobType(job.employment_type)}</span>}</div>}
                   <div className="saved-job-actions">
                     {job && <a className="primary-button" href={`/jobs/${encodeURIComponent(jobId)}`}>{t.open}</a>}
                     <button className="secondary-button" type="button" disabled={busyId === jobId} onClick={() => handleRemove(jobId)}>{busyId === jobId ? t.removing : t.remove}</button>
@@ -107,7 +115,7 @@ function SavedJobs() {
           </div>
         )}
       </main>
-    </div>
+    </UserWorkspace>
   )
 }
 

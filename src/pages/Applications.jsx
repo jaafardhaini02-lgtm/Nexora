@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
-import Navbar from '../components/Navbar'
+import UserWorkspace from '../components/UserWorkspace'
 import { useAuth } from '../context/auth-context'
 import { useLanguage } from '../context/language-context'
 import { getMyApplications, isAuthRequiredError, withdrawApplication } from '../services/applications'
 
 const copy = {
   en: {
-    title: 'My applications', intro: 'Track the status of your job applications.', loading: 'Loading applications…',
+    title: 'My applications', intro: 'Track the status of your job applications.', application: 'JOB APPLICATION', loading: 'Loading applications…',
     empty: 'You have not applied to any jobs yet.', retry: 'Try again', job: 'Job', applied: 'Applied',
     status: 'Status', withdraw: 'Withdraw application', withdrawing: 'Withdrawing…', withdrawn: 'Application withdrawn.',
     statuses: { submitted: 'Submitted', reviewed: 'Reviewed', shortlisted: 'Shortlisted', accepted: 'Accepted', rejected: 'Rejected', withdrawn: 'Withdrawn' },
     loadError: 'Could not load your applications. Please try again.', withdrawError: 'Could not withdraw this application. It may no longer be eligible.',
   },
   ar: {
-    title: 'طلباتي الوظيفية', intro: 'تابع حالات طلبات التوظيف التي أرسلتها.', loading: 'جارٍ تحميل الطلبات…',
+    title: 'طلباتي الوظيفية', intro: 'تابع حالات طلبات التوظيف التي أرسلتها.', application: 'طلب توظيف', loading: 'جارٍ تحميل الطلبات…',
     empty: 'لم تتقدم لأي وظيفة بعد.', retry: 'أعد المحاولة', job: 'الوظيفة', applied: 'تاريخ التقديم',
     status: 'الحالة', withdraw: 'سحب الطلب', withdrawing: 'جارٍ سحب الطلب…', withdrawn: 'تم سحب الطلب.',
     statuses: { submitted: 'تم الإرسال', reviewed: 'قيد المراجعة', shortlisted: 'ضمن القائمة المختصرة', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' },
@@ -22,7 +22,7 @@ const copy = {
 }
 
 function Applications() {
-  const { language, isArabic } = useLanguage()
+  const { language } = useLanguage()
   const { user } = useAuth()
   const t = copy[language]
   const [applications, setApplications] = useState([])
@@ -82,8 +82,7 @@ function Applications() {
   }
 
   return (
-    <div className="site-shell" dir={isArabic ? 'rtl' : 'ltr'}>
-      <Navbar />
+    <UserWorkspace>
       <main className="listing-page applications-page">
         <header className="listing-heading">
           <span className="section-kicker">NEXORA / CAREERS</span>
@@ -98,7 +97,7 @@ function Applications() {
             {applications.map((application) => (
               <article className="application-card" key={application.id}>
                 <div className="application-card-main">
-                  <span className="section-kicker">{t.job} #{application.job_id}</span>
+                  <span className="section-kicker">{t.application}</span>
                   <h2><a href={`/jobs/${encodeURIComponent(application.job_id)}`}>{application.jobs?.title || `${t.job} #${application.job_id}`}</a></h2>
                   {application.jobs?.companies?.name && <p>{application.jobs.companies.name}</p>}
                   <dl className="application-meta">
@@ -118,7 +117,7 @@ function Applications() {
         {message && <p className="form-success" role="status">{message}</p>}
         {actionError && <p className="form-error" role="alert">{actionError}</p>}
       </main>
-    </div>
+    </UserWorkspace>
   )
 }
 

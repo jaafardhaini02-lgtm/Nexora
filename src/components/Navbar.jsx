@@ -14,6 +14,24 @@ function Navbar() {
   const currentPath = window.location.pathname
   const isActive = (path) => currentPath === path || currentPath.startsWith(`${path}/`)
   const initial = user?.email?.trim()?.[0]?.toLocaleUpperCase() || 'N'
+  const links = [
+    { path: '/#home', key: 'home', icon: 'home' },
+    { path: '/jobs', key: 'jobs', icon: 'jobs' },
+    { path: '/learning', key: 'learning', icon: 'learning' },
+    { path: '/companies', key: 'companies', icon: 'companies' },
+    { path: '/career-assistant', key: 'assistant', icon: 'assistant' },
+  ]
+
+  function NavIcon({ name }) {
+    const paths = {
+      home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
+      jobs: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></>,
+      learning: <><path d="M4 5.5c2.5-1.2 5.2-1 8 .5v14c-2.8-1.5-5.5-1.7-8-.5zM20 5.5c-2.5-1.2-5.2-1-8 .5v14c2.8-1.5 5.5-1.7 8-.5z" /></>,
+      companies: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M10 21v-3h4v3" /></>,
+      assistant: <><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" /></>,
+    }
+    return <svg className="nav-link-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>
+  }
 
   async function handleSignOut() {
     setSignOutError('')
@@ -24,15 +42,15 @@ function Navbar() {
   return (
     <header className="navbar">
       <a className="brand" href="/#home">
-        <span className="brand-mark">N</span>
+        <span className="brand-mark" aria-hidden="true">N</span>
         <span>Nexora<span className="brand-dot">.</span></span>
       </a>
       <nav className="nav-links" aria-label={isArabic ? 'التنقل الرئيسي' : 'Main navigation'}>
-        <a href="/#home" aria-current={currentPath === '/' ? 'page' : undefined}>{text.home}</a>
-        <a href="/jobs" aria-current={isActive('/jobs') ? 'page' : undefined}>{text.jobs}</a>
-        <a href="/learning" aria-current={isActive('/learning') ? 'page' : undefined}>{text.learning}</a>
-        <a href="/companies" aria-current={isActive('/companies') ? 'page' : undefined}>{text.companies}</a>
-        <a href="/career-assistant" aria-current={isActive('/career-assistant') ? 'page' : undefined}>{text.assistant}</a>
+        {links.map(({ path, key, icon }) => (
+          <a href={path} key={key} aria-current={(key === 'home' ? currentPath === '/' : isActive(path)) ? 'page' : undefined}>
+            <NavIcon name={icon} /><span>{text[key]}</span>
+          </a>
+        ))}
       </nav>
       <div className="nav-actions">
         <LanguageSwitcher />

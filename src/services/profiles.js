@@ -1,4 +1,5 @@
-import { supabase } from './supabase'
+import { supabase } from './supabase.js'
+import { readOwnProfile } from './profileData.js'
 
 const PROFILE_FIELDS = 'id,display_name,avatar_url,bio,country,city,preferred_language,created_at,updated_at'
 
@@ -6,9 +7,9 @@ function requireClient() {
   if (!supabase) throw new Error('Profile storage is not configured.')
 }
 
-async function currentUserId() {
-  requireClient()
-  const { data, error } = await supabase.auth.getUser()
+async function currentUserId(client = supabase) {
+  if (!client) throw new Error('Profile storage is not configured.')
+  const { data, error } = await client.auth.getUser()
   if (error || !data?.user) {
     const authError = new Error('Your session has expired. Please sign in again.')
     authError.code = 'AUTH_REQUIRED'
@@ -18,15 +19,8 @@ async function currentUserId() {
 }
 
 export async function getOwnProfile() {
-  const userId = await currentUserId()
-  const { data, error } = await supabase
-    .from('profiles')
-    .select(PROFILE_FIELDS)
-    .eq('id', userId)
-    .maybeSingle()
-
-  if (error) throw new Error('Could not load your profile. Check the existing profile permissions and schema.')
-  return data
+  requireClient()
+  return readOwnProfile(supabase)
 }
 
 export async function saveOwnProfile(profile) {

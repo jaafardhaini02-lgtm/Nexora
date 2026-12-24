@@ -7,7 +7,7 @@ import GoogleAuthOption from '../components/GoogleAuthOption'
 
 const copy = {
   en: {
-    title: 'Create your account', email: 'Email', password: 'Password', confirm: 'Confirm password',
+    title: 'Create your account', intro: 'Create an account to manage your profile, applications, and learning.', email: 'Email', password: 'Password', confirm: 'Confirm password',
     submit: 'Create account', working: 'Creating account…', login: 'Already have an account? Log in',
     mismatch: 'Passwords do not match.', success: 'If registration was accepted, check your email for confirmation instructions.',
     configured: 'Check your Supabase frontend settings before creating an account.',
@@ -15,7 +15,7 @@ const copy = {
     googleError: 'Google sign-in could not be completed. Check your connection and try again.',
   },
   ar: {
-    title: 'أنشئ حسابك', email: 'البريد الإلكتروني', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
+    title: 'أنشئ حسابك', intro: 'أنشئ حسابًا لإدارة ملفك وطلباتك وتعلّمك.', email: 'البريد الإلكتروني', password: 'كلمة المرور', confirm: 'تأكيد كلمة المرور',
     submit: 'إنشاء حساب', working: 'جارٍ إنشاء الحساب…', login: 'لديك حساب؟ سجّل الدخول',
     mismatch: 'كلمتا المرور غير متطابقتين.', success: 'إذا تم قبول طلب التسجيل، فتحقق من بريدك الإلكتروني للحصول على تعليمات التأكيد.',
     configured: 'تحقق من إعدادات Supabase للواجهة قبل إنشاء الحساب.',
@@ -81,8 +81,9 @@ function Register() {
     <main className="auth-page" dir={isArabic ? 'rtl' : 'ltr'}>
       <section className="auth-card" aria-labelledby="register-title">
         <div className="auth-preferences"><LanguageSwitcher /><ThemeSwitcher /></div>
-        <a className="brand auth-brand" href="/" aria-label="Nexora home">Nexora<span className="brand-dot">.</span></a>
+        <a className="brand auth-brand" href="/" aria-label="Nexora home"><span className="brand-mark" aria-hidden="true">N</span><span>Nexora<span className="brand-dot">.</span></span></a>
         <h1 id="register-title">{t.title}</h1>
+        <p className="auth-intro">{t.intro}</p>
         <GoogleAuthOption
           label={t.google}
           loadingLabel={t.googleWorking}

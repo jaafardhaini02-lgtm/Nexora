@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import Navbar from '../components/Navbar'
+import ManagementWorkspace from '../components/ManagementWorkspace'
+import CompanyLogo from '../components/CompanyLogo'
 import { useLanguage } from '../context/language-context'
 import { createCompanyRequest, listMyCompanies, updateMyCompany } from '../services/companies'
 import CompanyJobs from './CompanyJobs'
@@ -21,7 +22,7 @@ function CompanyDashboard() {
     description: 'نبذة', website: 'الموقع الإلكتروني', logo: 'رابط الشعار', country: 'الدولة', city: 'المدينة',
     submit: 'إرسال الطلب', save: 'حفظ التغييرات', cancel: 'إلغاء', loading: 'جارٍ تحميل الشركات…',
     empty: 'لا توجد شركات مرتبطة بحسابك بعد.', retry: 'إعادة المحاولة', submitted: 'تم إرسال طلب الشركة.',
-    updated: 'تم تحديث بيانات الشركة.', status: 'حالة التحقق', jobs: 'وظائف الشركة', editAction: 'تعديل البيانات',
+    updated: 'تم تحديث بيانات الشركة.', status: 'حالة التحقق', jobs: 'وظائف الشركة', companiesCount: 'شركة', editAction: 'تعديل البيانات',
     pending: 'قيد المراجعة', approved: 'معتمدة', rejected: 'مرفوضة', other: 'حالة أخرى', required: 'مطلوب', blankHint: 'الحقول الاختيارية الفارغة لا تُرسل.',
   } : {
     title: 'Company and job management', intro: 'Submit a company request, manage its details, and maintain job drafts.',
@@ -29,7 +30,7 @@ function CompanyDashboard() {
     description: 'Description', website: 'Website', logo: 'Logo URL', country: 'Country', city: 'City',
     submit: 'Submit request', save: 'Save changes', cancel: 'Cancel', loading: 'Loading your companies…',
     empty: 'No companies are linked to your account yet.', retry: 'Retry', submitted: 'Company request submitted.',
-    updated: 'Company details updated.', status: 'Verification status', jobs: 'Company jobs', editAction: 'Edit details',
+    updated: 'Company details updated.', status: 'Verification status', jobs: 'Company jobs', companiesCount: 'companies', editAction: 'Edit details',
     pending: 'Pending review', approved: 'Approved', rejected: 'Rejected', other: 'Other status', required: 'Required', blankHint: 'Blank optional fields are omitted from the request.',
   }
 
@@ -105,15 +106,16 @@ function CompanyDashboard() {
     )}</label>
   )
 
-  return <div className="site-shell" dir={isArabic ? 'rtl' : 'ltr'}>
-    <Navbar />
+  return <ManagementWorkspace variant="company">
     <main className="account-page company-dashboard">
+      <header className="management-page-heading">
       <span className="section-kicker">NEXORA · EMPLOYER</span>
       <h1>{text.title}</h1><p>{text.intro}</p>
+      </header>
       {notice && <p className="success-message" role="status">{notice}</p>}
       {error && <p className="error-message" role="alert">{error}</p>}
 
-      <section className="company-management-section">
+      <section className="company-management-section" id="company-request">
         <h2>{editingId ? text.edit : text.request}</h2>
         <form className="account-form company-form" onSubmit={submit}>
           <div className="account-form-row">{field('name', text.name)}{field('slug', text.slug)}</div>
@@ -128,12 +130,12 @@ function CompanyDashboard() {
         </form>
       </section>
 
-      <section className="company-list-section">
-        <h2>{isArabic ? 'شركاتي' : 'My companies'}</h2>
+      <section className="company-list-section" id="company-list">
+        <div className="management-section-heading"><div><h2>{isArabic ? 'شركاتي' : 'My companies'}</h2><p>{isArabic ? 'حسابات الشركات المرتبطة بجلستك الحالية.' : 'Company profiles linked to your current account.'}</p></div>{!loading && companies.length > 0 && <span className="management-count">{companies.length} {text.companiesCount}</span>}</div>
         {loading ? <p role="status">{text.loading}</p> : error && companies.length === 0 ?
           <button className="login-button" onClick={loadCompanies}>{text.retry}</button> : companies.length === 0 ?
             <p className="empty-state">{text.empty}</p> : companies.map((company) => <article className="company-management-card" key={company.id}>
-              <div className="company-management-heading"><div><h3>{company.name}</h3><p>{company.slug}</p></div>
+            <div className="company-management-heading"><div className="company-management-identity"><CompanyLogo name={company.name} logoUrl={company.logo_url} /><div><h3>{company.name}</h3><p>{company.slug}</p></div></div>
                 <span className={`status-badge status-${company.verification_status}`}>{statusLabel(company.verification_status)}</span></div>
               <p>{text.status}: {statusLabel(company.verification_status)}</p>
               <button className="login-button" type="button" onClick={() => beginEdit(company)}>{text.editAction}</button>
@@ -141,7 +143,7 @@ function CompanyDashboard() {
             </article>)}
       </section>
     </main>
-  </div>
+  </ManagementWorkspace>
 }
 
 export default CompanyDashboard

@@ -22,6 +22,22 @@ function safeResource(value) {
   try { const url = new URL(value); return ['https:', 'http:'].includes(url.protocol) ? url.href : '' } catch { return '' }
 }
 
+function courseLevelLabel(level, language) {
+  const value = String(level ?? '').trim()
+  const labels = language === 'ar'
+    ? { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم', expert: 'خبير' }
+    : { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' }
+  return labels[value.toLowerCase()] || value
+}
+
+function courseLanguageLabel(value, language) {
+  const normalized = String(value ?? '').trim().toLowerCase()
+  const labels = language === 'ar'
+    ? { en: 'الإنجليزية', english: 'الإنجليزية', ar: 'العربية', arabic: 'العربية' }
+    : { en: 'English', english: 'English', ar: 'Arabic', arabic: 'Arabic' }
+  return labels[normalized] || String(value ?? '').toUpperCase()
+}
+
 function goToLogin() {
   const returnTo = `${window.location.pathname}${window.location.search}`
   window.location.assign(`/login?authRequired=1&returnTo=${encodeURIComponent(returnTo)}`)
@@ -158,7 +174,8 @@ function CourseDetails({ id }) {
         <a className="text-link" href="/learning">← {t.back}</a>
         {loading ? <p className="listing-empty" role="status">{t.loading}</p> : error ? <div className="listing-error" role="alert"><p>{error}</p><button className="secondary-button" onClick={retry}>{isArabic ? 'أعد المحاولة' : 'Try again'}</button></div> : !course ? <p className="listing-empty">{t.unavailable}</p> : <>
           <article className="job-detail-card">
-            <span className="section-kicker">{course.language?.toUpperCase()} · {course.level}</span>
+            <div className="course-detail-art" aria-hidden="true"><span>{course.title?.trim()?.slice(0, 1) || ''}</span><i /><b /></div>
+            <span className="section-kicker">{courseLanguageLabel(course.language, language)}{course.language && course.level ? ' · ' : ''}{courseLevelLabel(course.level, language)}</span>
             <h1>{course.title}</h1>
             {course.description && <div className="job-description">{course.description}</div>}
             <div className="enrollment-panel">

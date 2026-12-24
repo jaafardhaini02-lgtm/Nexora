@@ -1,5 +1,6 @@
 :root {
-  font-family: Inter, 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  --font-ui: 'Inter', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: var(--font-ui);
   color: #142b4e;
   background: #f3f7fc;
   color-scheme: light;
@@ -8,45 +9,70 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --navy: #142b4e;
-  --navy-deep: #0e2342;
-  --blue: #1263d6;
-  --blue-bright: #2877e5;
+  --navy: #14233b;
+  --navy-deep: #101c30;
+  --blue: #245bc7;
+  --blue-bright: #3474df;
   --on-primary: #ffffff;
-  --purple: #8b6bd6;
-  --green: #2f9475;
-  --background: #f3f7fc;
-  --surface: #eaf1f9;
-  --card: #ffffff;
-  --text: #142b4e;
-  --text-secondary: #596c86;
-  --text-muted: #7a8da7;
-  --border: #dce5f0;
+  --purple: #7861a8;
+  --green: #247b68;
+  --background: #f5f4f0;
+  --surface: #eeede8;
+  --card: #fffefa;
+  --text: #18263b;
+  --text-secondary: #536174;
+  --text-muted: #6b7787;
+  --border: #deded8;
   --error: #b42318;
   --success: #18794e;
-  --shadow: 0 12px 30px rgba(22, 48, 82, 0.075);
-  --radius: 11px;
-  --focus-ring: rgba(71, 120, 232, 0.4);
+  --status-warning-bg: #fff7e8;
+  --status-warning-border: #f0c987;
+  --status-warning-text: #805500;
+  --status-success-bg: #edf9f0;
+  --status-success-border: #9dd7b1;
+  --status-success-text: #176b35;
+  --status-danger-bg: #fff0ef;
+  --status-danger-border: #e8aaa6;
+  --status-danger-text: #a32922;
+  --shadow: 0 14px 34px rgba(24, 38, 59, 0.075);
+  --radius: 10px;
+  --radius-card: 10px;
+  --radius-control: 7px;
+  --page-width: 1420px;
+  --page-gutter: clamp(15px, 3.15vw, 48px);
+  --card-shadow: 0 1px 2px rgba(24, 38, 59, .04), 0 8px 22px rgba(24, 38, 59, .045);
+  --card-shadow-hover: 0 12px 28px rgba(24, 38, 59, .11);
+  --focus-ring: rgba(36, 91, 199, 0.42);
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
   --navy: #f1f5f9;
   --navy-deep: #f1f5f9;
-  --blue: #7ca0ff;
-  --blue-bright: #91adff;
-  --on-primary: #102039;
-  --purple: #b39af2;
-  --green: #65c9a6;
-  --background: #0b1422;
-  --surface: #111e31;
-  --card: #16253b;
-  --text: #eff5ff;
-  --text-secondary: #b6c5da;
-  --text-muted: #899db9;
-  --border: #2a3d57;
+  --blue: #8baeff;
+  --blue-bright: #a3beff;
+  --on-primary: #101c30;
+  --purple: #c0a9ec;
+  --green: #75c6ad;
+  --background: #101820;
+  --surface: #17232d;
+  --card: #1b2935;
+  --text: #eef2f4;
+  --text-secondary: #bdc8cf;
+  --text-muted: #9aa9b2;
+  --border: #34434d;
   --error: #ff9a90;
   --success: #65c9a6;
+  --status-warning-bg: color-mix(in srgb, #e6a832 14%, var(--card));
+  --status-warning-border: color-mix(in srgb, #e6a832 36%, var(--border));
+  --status-warning-text: #f4c86a;
+  --status-success-bg: color-mix(in srgb, var(--success) 15%, var(--card));
+  --status-success-border: color-mix(in srgb, var(--success) 38%, var(--border));
+  --status-success-text: #78d6a6;
+  --status-danger-bg: color-mix(in srgb, var(--error) 15%, var(--card));
+  --status-danger-border: color-mix(in srgb, var(--error) 38%, var(--border));
+  --status-danger-text: #ff9a90;
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
   --focus-ring: rgba(124, 160, 255, 0.45);
 }
@@ -75,7 +101,7 @@ button,
 input,
 textarea,
 select {
-  font-family: Inter, 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family: var(--font-ui);
 }
 
 body { background: var(--background); }
