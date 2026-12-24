@@ -1,3 +1,5 @@
+import { withTimeout } from './withTimeout.js'
+
 function safeAuthError(error) {
   return {
     code: typeof error?.code === 'string' ? error.code : null,
@@ -5,7 +7,7 @@ function safeAuthError(error) {
   }
 }
 
-export function createAuthSessionLifecycle({ getSession, setSession, setLoading, setInitializationError, logger = console }) {
+export function createAuthSessionLifecycle({ getSession, setSession, setLoading, setInitializationError, logger = console, restoreTimeoutMs = 15_000 }) {
   let active = true
   let authEventVersion = 0
 
@@ -33,7 +35,7 @@ export function createAuthSessionLifecycle({ getSession, setSession, setLoading,
   async function restore() {
     const versionAtStart = authEventVersion
     try {
-      const { data, error } = await getSession()
+      const { data, error } = await withTimeout(getSession, restoreTimeoutMs, () => Object.assign(new Error('Session restoration timed out.'), { code: 'AUTH_RESTORE_TIMEOUT' }))
       if (error) throw error
       if (active && versionAtStart === authEventVersion) {
         const restoredSession = data?.session ?? null

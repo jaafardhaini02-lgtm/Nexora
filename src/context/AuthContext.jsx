@@ -11,9 +11,12 @@ import { authStoragePersistent, isSupabaseConfigured } from '../services/supabas
 import { resolveCurrentAccount } from '../services/accountResolution'
 import { AuthContext } from './auth-context'
 import { createAuthSessionLifecycle } from '../utils/authLifecycle'
+import { withTimeout } from '../utils/withTimeout'
 
 const configurationMessage =
   'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in my-website/.env to enable authentication.'
+const ACCOUNT_RESOLUTION_TIMEOUT_MS = 20_000
+const SIGN_IN_TIMEOUT_MS = 20_000
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -31,13 +34,21 @@ export function AuthProvider({ children }) {
 
     const generation = ++accountGeneration.current
     setAccountResolution({ status: 'loading', account: null, error: null })
-    const promise = resolveCurrentAccount()
+    const promise = withTimeout(
+      resolveCurrentAccount,
+      ACCOUNT_RESOLUTION_TIMEOUT_MS,
+      () => Object.assign(new Error('Account verification timed out. Check your connection and try again.'), { code: 'ACCOUNT_LOOKUP_TIMEOUT' }),
+    )
       .then((account) => {
         const result = { status: 'ready', account, error: null }
         if (generation === accountGeneration.current) setAccountResolution(result)
         return result
       })
       .catch((error) => {
+        console.warn('[Nexora auth] Account resolution failed.', {
+          code: typeof error?.code === 'string' ? error.code : null,
+          status: Number.isInteger(error?.status) ? error.status : null,
+        })
         const result = {
           status: 'error',
           account: null,
@@ -97,7 +108,11 @@ export function AuthProvider({ children }) {
   }, [resolveAccount])
 
   const signIn = useCallback(async (credentials) => {
-    const result = await signInUser(credentials)
+    const result = await withTimeout(
+      () => signInUser(credentials),
+      SIGN_IN_TIMEOUT_MS,
+      () => Object.assign(new Error('Sign-in request timed out. Check your connection and try again.'), { code: 'AUTH_SIGN_IN_TIMEOUT' }),
+    )
     if (!result.error && result.data?.session) {
       if (sessionLifecycle.current) sessionLifecycle.current.acceptSession(result.data.session)
       else {

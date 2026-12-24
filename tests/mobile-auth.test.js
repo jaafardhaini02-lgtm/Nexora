@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createAuthSessionLifecycle } from '../src/utils/authLifecycle.js'
 import { isPersistentAuthStorageAvailable } from '../src/utils/authStorage.js'
+import { withTimeout } from '../src/utils/withTimeout.js'
 
-function lifecycleHarness(getSession) {
+function lifecycleHarness(getSession, restoreTimeoutMs) {
   const state = { session: null, loading: true, error: null, logs: [] }
   const lifecycle = createAuthSessionLifecycle({
     getSession,
@@ -15,6 +16,7 @@ function lifecycleHarness(getSession) {
       info: (...args) => state.logs.push(args),
       warn: (...args) => state.logs.push(args),
     },
+    restoreTimeoutMs,
   })
   return { state, lifecycle }
 }
@@ -34,6 +36,7 @@ test('a newer auth-state event cannot be overwritten by stale session restoratio
   let finishRestore
   const { state, lifecycle } = lifecycleHarness(() => new Promise((resolve) => { finishRestore = resolve }))
   const restoring = lifecycle.restore()
+  await Promise.resolve()
   const signedInSession = { user: { id: 'private-user-id' }, access_token: 'private-access-token' }
   lifecycle.onAuthStateChange('SIGNED_IN', signedInSession)
   finishRestore({ data: { session: null }, error: null })
@@ -53,10 +56,25 @@ test('session restore errors resolve initialization without blocking a fresh log
   assert.equal(JSON.stringify(state.logs).includes('private server detail'), false)
 })
 
+test('a stalled session restore reaches a safe error state instead of blocking Login', async () => {
+  const { state, lifecycle } = lifecycleHarness(() => new Promise(() => {}), 5)
+  await lifecycle.restore()
+  assert.equal(state.loading, false)
+  assert.deepEqual(state.error, { code: 'AUTH_RESTORE_TIMEOUT', status: null })
+})
+
+test('stalled sign-in and account requests can return safe timeout errors', async () => {
+  await assert.rejects(
+    withTimeout(() => new Promise(() => {}), 5, () => Object.assign(new Error('Timed out'), { code: 'AUTH_SIGN_IN_TIMEOUT' })),
+    (error) => error.code === 'AUTH_SIGN_IN_TIMEOUT',
+  )
+})
+
 test('disposed auth initialization ignores late session results', async () => {
   let finishRestore
   const { state, lifecycle } = lifecycleHarness(() => new Promise((resolve) => { finishRestore = resolve }))
   const restoring = lifecycle.restore()
+  await Promise.resolve()
   lifecycle.dispose()
   finishRestore({ data: { session: { access_token: 'private-access-token' } }, error: null })
   await restoring
@@ -83,4 +101,6 @@ test('login form remains enabled after session restoration errors and reports st
   assert.match(loginSource, /!authStoragePersistent &&/)
   assert.match(contextSource, /configurationError,\s*sessionRestoreError,\s*authStoragePersistent/)
   assert.doesNotMatch(contextSource, /setConfigurationError\(error\.message\)/)
+  assert.match(contextSource, /ACCOUNT_RESOLUTION_TIMEOUT_MS/)
+  assert.match(contextSource, /SIGN_IN_TIMEOUT_MS/)
 })
